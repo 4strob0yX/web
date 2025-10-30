@@ -1,0 +1,27 @@
+# 1. Elegimos una imagen base de PHP. Usamos 'apache' para que ya incluya el servidor web.
+# Esto te evita tener que instalar y configurar Apache o Nginx manualmente.
+FROM php:8.2-apache
+
+# 2. Establecemos el directorio de trabajo (donde se ejecutarán los comandos).
+# El directorio por defecto de Apache para servir archivos es /var/www/html
+WORKDIR /var/www/html
+
+# 3. Copiamos todo el código de tu proyecto (la carpeta donde está este Dockerfile) 
+# al directorio de trabajo de la imagen.
+COPY . /var/www/html
+
+# 4. Habilitamos el módulo de reescritura de URL (mod_rewrite),
+# esencial para frameworks como Laravel o Symfony (si no lo usas, igual es buena práctica).
+RUN a2enmod rewrite
+
+# 5. Si tu proyecto tiene dependencias de Composer, este paso las instala.
+# Si no usas Composer, puedes eliminar las líneas 5 a 7.
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+RUN composer install --no-dev --optimize-autoloader
+
+# 6. Exponemos el puerto 80, el puerto HTTP estándar que Apache usa internamente.
+# Render mapeará esto al puerto externo automáticamente.
+EXPOSE 80
+
+# 7. El comando por defecto para iniciar el servidor Apache ya está en la imagen base.
+# No es necesario poner un CMD a menos que necesites algo especial.
